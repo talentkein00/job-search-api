@@ -4,15 +4,16 @@ A REST API that searches job postings in the supplied PostgreSQL database with
 nested `AND` / `OR` / `NOT` expressions over `technology`, `job_function` and
 `organization`.
 
+
 ## Run
 
 ```bash
 docker compose up --build
 ```
 
-- API: <http://localhost:8000>
-- Swagger: <http://localhost:8000/docs>
-- Health: <http://localhost:8000/health>
+- API: [http://localhost:8000](http://localhost:8000)
+- Swagger: [http://localhost:8000/docs](http://localhost:8000/docs)
+- Health: [http://localhost:8000/health](http://localhost:8000/health)
 
 The `db` service is the supplied image `nzsne8pttnh8wrpu/p2ckp9ddret2arc2`, used
 as-is. The API starts once the database passes its health check. No setup is
@@ -23,20 +24,22 @@ to `.env`.
 
 Measured on the supplied database, unmodified (median of 7 runs):
 
-| Query | Jobs | Time |
-| --- | ---: | ---: |
-| A: organization `apple` AND technology `.net` | 3 | 0.13 s |
-| B: NOT organization `apple` AND (job_function `statistician` OR technology `psql`) | 3 | 0.22 s |
+
+| Query                                                                             | Jobs |   Time |
+| --------------------------------------------------------------------------------- | ---: | -----: |
+| A: organization`apple` AND technology `.net`                                      |    3 | 0.13 s |
+| B: NOT organization`apple` AND (job_function `statistician` OR technology `psql`) |    3 | 0.22 s |
 
 Ready-to-run commands are in [docs/CURL_EXAMPLES.md](docs/CURL_EXAMPLES.md).
 
 ## Endpoints
 
-| Method | Path | Purpose |
-| --- | --- | --- |
-| GET | `/` | Application information |
-| GET | `/health` | Checks the application and PostgreSQL (503 if the database is down) |
-| POST | `/api/v1/jobs/search` | Search job postings |
+
+| Method | Path                  | Purpose                                                             |
+| ------ | --------------------- | ------------------------------------------------------------------- |
+| GET    | `/`                   | Application information                                             |
+| GET    | `/health`             | Checks the application and PostgreSQL (503 if the database is down) |
+| POST   | `/api/v1/jobs/search` | Search job postings                                                 |
 
 ### Request
 
@@ -57,13 +60,14 @@ Ready-to-run commands are in [docs/CURL_EXAMPLES.md](docs/CURL_EXAMPLES.md).
 
 A query node is one of:
 
-| Node | Shape |
-| --- | --- |
-| Condition | `{"field": F, "operator": "eq", "value": "x"}` |
+
+| Node      | Shape                                                 |
+| --------- | ----------------------------------------------------- |
+| Condition | `{"field": F, "operator": "eq", "value": "x"}`        |
 | Condition | `{"field": F, "operator": "in", "value": ["x", "y"]}` |
-| AND | `{"and": [node, ...]}` |
-| OR | `{"or": [node, ...]}` |
-| NOT | `{"not": node}` |
+| AND       | `{"and": [node, ...]}`                                |
+| OR        | `{"or": [node, ...]}`                                 |
+| NOT       | `{"not": node}`                                       |
 
 `F` is `technology`, `job_function` or `organization`. Nodes nest up to 10 levels.
 
@@ -97,10 +101,11 @@ A query node is one of:
 
 ### Errors
 
-| Status | When |
-| --- | --- |
-| 422 | Invalid JSON, unsupported field or operator, invalid structure, more than 10 levels, bad `limit` / `offset` |
-| 503 | PostgreSQL is unreachable |
+
+| Status | When                                                                                                       |
+| ------ | ---------------------------------------------------------------------------------------------------------- |
+| 422    | Invalid JSON, unsupported field or operator, invalid structure, more than 10 levels, bad`limit` / `offset` |
+| 503    | PostgreSQL is unreachable                                                                                  |
 
 ## How it works
 
@@ -149,8 +154,9 @@ statistician) and check results against plain SQL counts and set identities.
 
 ## Troubleshooting
 
-| Symptom | Fix |
-| --- | --- |
-| Port 5432 already in use | Set `DB_HOST_PORT=5433` in `.env` |
-| `/health` returns 503 | The database is not up: `docker compose ps`, `docker compose logs db` |
-| `curl` rejects the JSON on Windows | See the Windows note in [docs/CURL_EXAMPLES.md](docs/CURL_EXAMPLES.md) |
+
+| Symptom                            | Fix                                                                   |
+| ---------------------------------- | --------------------------------------------------------------------- |
+| Port 5432 already in use           | Set`DB_HOST_PORT=5433` in `.env`                                      |
+| `/health` returns 503              | The database is not up:`docker compose ps`, `docker compose logs db`  |
+| `curl` rejects the JSON on Windows | See the Windows note in[docs/CURL_EXAMPLES.md](docs/CURL_EXAMPLES.md) |
