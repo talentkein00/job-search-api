@@ -1,0 +1,29 @@
+name: sumble-advanced-search
+
+services:
+  db:
+    # The supplied database. Its data is inside the image at /data, so no volume
+    # is mounted: a volume there would replace it with an empty database.
+    image: nzsne8pttnh8wrpu/p2ckp9ddret2arc2
+    ports:
+      - "${DB_HOST_PORT:-5432}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d sumble_data"]
+      interval: 3s
+      timeout: 3s
+      retries: 40
+
+  api:
+    build: .
+    environment:
+      PGHOST: db
+      PGPORT: "5432"
+      PGUSER: ${PGUSER:-postgres}
+      # Fallback is the password baked into the supplied image; .env overrides it.
+      PGPASSWORD: ${PGPASSWORD:-supersecretpassword}
+      PGDATABASE: ${PGDATABASE:-sumble_data}
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
