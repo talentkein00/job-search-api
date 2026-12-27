@@ -2,8 +2,7 @@
 
 A REST API that searches job postings in the supplied PostgreSQL database with
 nested `AND` / `OR` / `NOT` expressions over `technology`, `job_function` and
-`organization`.
-
+`organization`. 
 
 ## Run
 
